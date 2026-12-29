@@ -58,3 +58,14 @@ footer{position:relative;border-top:0;background:linear-gradient(90deg,#faf2bd,#
 @media(prefers-reduced-motion:reduce){.mini-face,.mini-reveal{transition:none}.mini-product.is-popped .mini-face{transform:none}.mini-product.is-popped .mini-reveal{transition-delay:0s}}
 
 .mini-name,.mini-product.is-popped .mini-name{min-height:2.7em;max-height:2.7em;-webkit-line-clamp:2}
+
+/* One complete campaign bag on phones and smaller tablets.
+   The portrait artwork is never cropped to a narrow three-column strip. */
+@media (max-width:900px), (max-width:1024px) and (max-height:530px){
+  .hero{display:block;grid-template-columns:none;gap:0;width:100%;height:auto;aspect-ratio:1122/1402;max-height:calc(100svh - var(--header-height));min-height:0;background:#ead0a7}
+  .hero .hero-panel{display:none}
+  .hero .hero-panel:nth-child(2){display:block;width:100%;height:100%;position:absolute;inset:0}
+  .hero .hero-panel:nth-child(2) img{width:100%;height:100%;object-fit:contain;object-position:center;animation:none}
+  .hero-wave{height:clamp(14px,4vw,30px)}
+}
+html.intro-on .hero-panel img{animation:none}

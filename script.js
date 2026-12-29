@@ -99,3 +99,24 @@ $('#menu').onclick=()=>{const open=$('#nav').classList.toggle('open');$('#menu')
 $('#nav').addEventListener('click',e=>{if(e.target.closest('a')){$('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')}});
 const measure=()=>document.documentElement.style.setProperty('--header-height',($('.announcement').offsetHeight+$('.header').offsetHeight)+'px');measure();addEventListener('resize',measure,{passive:true});
 $('#year').textContent=new Date().getFullYear();observe();
+
+
+// The opening wordmark runs while the visible campaign and catalogue are prepared.
+(function finishIntro(){
+ const root=document.documentElement;
+ if(!root.classList.contains('intro-on'))return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const minimum=reduce?350:2200;
+ const pause=ms=>new Promise(resolve=>setTimeout(resolve,Math.max(0,ms)));
+ const allImages=new Set([...document.querySelectorAll('main img, .brand img, .footer-wordmark img')].map(img=>img.getAttribute('src')).filter(Boolean));
+ const readyImages=[...allImages].map(src=>new Promise(resolve=>{
+   const img=new Image();
+   img.onload=()=>{if(img.decode){img.decode().catch(()=>{}).finally(resolve)}else resolve()};
+   img.onerror=resolve;img.src=src;
+   if(img.complete){if(img.decode)img.decode().catch(()=>{}).finally(resolve);else resolve()}
+ }));
+ const pageReady=Promise.allSettled([...readyImages,document.fonts?.ready||Promise.resolve()]);
+ // A slow or failed image must never trap a visitor on the loading screen.
+ Promise.all([Promise.race([pageReady,pause(8500)]),pause(minimum-(Date.now()-(window.pochetteIntroStart||Date.now())))])
+   .then(()=>{root.classList.add('intro-exit');setTimeout(()=>{root.classList.remove('intro-on','intro-exit');document.getElementById('siteIntro')?.setAttribute('hidden','')},reduce?180:660)});
+})();
